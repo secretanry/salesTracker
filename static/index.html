@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Tracker - Analytics Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            background: white;
+            border: none;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab:hover {
+            background: #f0f0f0;
+        }
+
+        .tab.active:hover {
+            background: #5a6fd8;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 2rem;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .table th,
+        .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-income {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-expense {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .analytics-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .analytics-card h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .analytics-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .pagination button {
+            padding: 0.5rem 1rem;
+            border: 1px solid #e0e0e0;
+            background: white;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .pagination button:hover {
+            background: #f0f0f0;
+        }
+
+        .pagination button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters {
+                grid-template-columns: 1fr;
+            }
+            
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Sales Tracker</h1>
+            <p>Track your income and expenses with powerful analytics</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('transactions')">Transactions</button>
+            <button class="tab" onclick="showTab('analytics')">Analytics</button>
+            <button class="tab" onclick="showTab('add')">Add Transaction</button>
+        </div>
+
+        <div id="transactions" class="tab-content active">
+            <h2>Transaction History</h2>
+            
+            <div class="filters">
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="filterCategory">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="filterType">
+                        <option value="">All Types</option>
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>From Date</label>
+                    <input type="date" id="filterFromDate">
+                </div>
+                <div class="form-group">
+                    <label>To Date</label>
+                    <input type="date" id="filterToDate">
+                </div>
+                <div class="form-group">
+                    <button class="btn" onclick="loadTransactions()">Filter</button>
+                    <button class="btn btn-secondary" onclick="exportCSV()">Export CSV</button>
+                </div>
+            </div>
+
+            <div id="transactionsTable">
+                <div class="loading">Loading transactions...</div>
+            </div>
+
+            <div id="pagination" class="pagination"></div>
+        </div>
+
+        <div id="analytics" class="tab-content">
+            <h2>Analytics Dashboard</h2>
+            
+            <div class="filters">
+                <div class="form-group">
+                    <label>From Date</label>
+                    <input type="date" id="analyticsFromDate" required>
+                </div>
+                <div class="form-group">
+                    <label>To Date</label>
+                    <input type="date" id="analyticsToDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="analyticsCategory">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Group By</label>
+                    <select id="analyticsGroupBy">
+                        <option value="">No Grouping</option>
+                        <option value="day">Day</option>
+                        <option value="week">Week</option>
+                        <option value="month">Month</option>
+                        <option value="category">Category</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button class="btn" onclick="loadAnalytics()">Generate Analytics</button>
+                </div>
+            </div>
+
+            <div id="analyticsContent">
+                <div class="loading">Select date range and click "Generate Analytics"</div>
+            </div>
+        </div>
+
+        <div id="add" class="tab-content">
+            <h2>Add New Transaction</h2>
+            
+            <form id="transactionForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Amount *</label>
+                        <input type="number" id="amount" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Type *</label>
+                        <select id="type" required>
+                            <option value="">Select Type</option>
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="category" required>
+                            <option value="">Select a category...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" id="date" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="description" rows="3"></textarea>
+                </div>
+                
+                <button type="submit" class="btn">Add Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let totalPages = 1;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            const lastMonth = new Date();
+            lastMonth.setMonth(lastMonth.getMonth() - 1);
+            const lastMonthStr = lastMonth.toISOString().split('T')[0];
+            
+            document.getElementById('analyticsFromDate').value = lastMonthStr;
+            document.getElementById('analyticsToDate').value = today;
+            document.getElementById('date').value = today;
+            
+            loadCategories();
+            loadTransactions();
+        });
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            
+            event.target.classList.add('active');
+        }
+
+        async function loadCategories() {
+            try {
+                const response = await fetch('/api/categories');
+                const categories = await response.json();
+                
+                const categorySelects = ['filterCategory', 'analyticsCategory', 'category'];
+                categorySelects.forEach(selectId => {
+                    const select = document.getElementById(selectId);
+                    if (select) {
+                        while (select.children.length > 1) {
+                            select.removeChild(select.lastChild);
+                        }
+                        
+                        categories.forEach(category => {
+                            const option = document.createElement('option');
+                            option.value = category;
+                            option.textContent = category;
+                            select.appendChild(option);
+                        });
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading categories:', error);
+            }
+        }
+
+        async function loadTransactions(page = 1) {
+            const params = new URLSearchParams({
+                page: page,
+                page_size: 20,
+                sort_by: 'date',
+                sort_dir: 'desc'
+            });
+
+            const category = document.getElementById('filterCategory').value;
+            const type = document.getElementById('filterType').value;
+            const fromDate = document.getElementById('filterFromDate').value;
+            const toDate = document.getElementById('filterToDate').value;
+
+            if (category) params.append('category', category);
+            if (type) params.append('type', type);
+            if (fromDate) params.append('from_date', fromDate);
+            if (toDate) params.append('to_date', toDate);
+
+            try {
+                const response = await fetch(`/api/transactions?${params}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                console.log('API Response:', data);
+                
+                if (!data || typeof data !== 'object') {
+                    throw new Error('Invalid response format');
+                }
+                
+                displayTransactions(data.transactions);
+                updatePagination(data.page, data.total_pages);
+                currentPage = data.page;
+                totalPages = data.total_pages;
+            } catch (error) {
+                console.error('Error loading transactions:', error);
+                document.getElementById('transactionsTable').innerHTML = 
+                    '<div class="error">Error loading transactions: ' + error.message + '</div>';
+            }
+        }
+
+        function displayTransactions(transactions) {
+            const table = document.getElementById('transactionsTable');
+            
+            if (!transactions || !Array.isArray(transactions)) {
+                table.innerHTML = '<div class="error">Error: Invalid transactions data received</div>';
+                return;
+            }
+            
+            if (transactions.length === 0) {
+                table.innerHTML = '<div class="loading">No transactions found</div>';
+                return;
+            }
+
+            let html = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            transactions.forEach(transaction => {
+                const badgeClass = transaction.type === 'income' ? 'badge-income' : 'badge-expense';
+                html += `
+                    <tr>
+                        <td>${new Date(transaction.date).toLocaleDateString()}</td>
+                        <td>${transaction.description || '-'}</td>
+                        <td>${transaction.category}</td>
+                        <td><span class="badge ${badgeClass}">${transaction.type}</span></td>
+                        <td>$${transaction.amount.toFixed(2)}</td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="editTransaction('${transaction.id}')">Edit</button>
+                            <button class="btn btn-danger" onclick="deleteTransaction('${transaction.id}')">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            table.innerHTML = html;
+        }
+
+        function updatePagination(currentPage, totalPages) {
+            const pagination = document.getElementById('pagination');
+            let html = '';
+
+            html += `<button ${currentPage === 1 ? 'disabled' : ''} onclick="loadTransactions(${currentPage - 1})">Previous</button>`;
+
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+
+            for (let i = startPage; i <= endPage; i++) {
+                const activeClass = i === currentPage ? 'active' : '';
+                html += `<button class="${activeClass}" onclick="loadTransactions(${i})">${i}</button>`;
+            }
+
+            html += `<button ${currentPage === totalPages ? 'disabled' : ''} onclick="loadTransactions(${currentPage + 1})">Next</button>`;
+
+            pagination.innerHTML = html;
+        }
+
+        async function loadAnalytics() {
+            const fromDate = document.getElementById('analyticsFromDate').value;
+            const toDate = document.getElementById('analyticsToDate').value;
+            const category = document.getElementById('analyticsCategory').value;
+            const groupBy = document.getElementById('analyticsGroupBy').value;
+
+            if (!fromDate || !toDate) {
+                alert('Please select both from and to dates');
+                return;
+            }
+
+            const params = new URLSearchParams({
+                from_date: fromDate,
+                to_date: toDate
+            });
+
+            if (category) params.append('category', category);
+            if (groupBy) params.append('group_by', groupBy);
+
+            try {
+                const response = await fetch(`/api/analytics?${params}`);
+                const data = await response.json();
+                
+                displayAnalytics(data);
+            } catch (error) {
+                document.getElementById('analyticsContent').innerHTML = 
+                    '<div class="error">Error loading analytics: ' + error.message + '</div>';
+            }
+        }
+
+        function displayAnalytics(data) {
+            const content = document.getElementById('analyticsContent');
+            
+            let html = `
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h3>Total Amount</h3>
+                        <div class="value">$${data.summary.total_amount.toFixed(2)}</div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Average Amount</h3>
+                        <div class="value">$${data.summary.average_amount.toFixed(2)}</div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Total Count</h3>
+                        <div class="value">${data.summary.count}</div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Median Amount</h3>
+                        <div class="value">$${data.summary.median_amount.toFixed(2)}</div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>90th Percentile</h3>
+                        <div class="value">$${data.summary.percentile_90.toFixed(2)}</div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Net Amount</h3>
+                        <div class="value">$${data.summary.net_amount.toFixed(2)}</div>
+                    </div>
+                </div>
+            `;
+
+            if (data.data && data.data.length > 0) {
+                html += '<h3>Grouped Data</h3><table class="table"><thead><tr><th>Period</th><th>Amount</th><th>Count</th><th>Average</th><th>Median</th><th>90th Percentile</th></tr></thead><tbody>';
+                
+                data.data.forEach(item => {
+                    html += `
+                        <tr>
+                            <td>${item.period}</td>
+                            <td>$${item.amount.toFixed(2)}</td>
+                            <td>${item.count}</td>
+                            <td>$${item.average.toFixed(2)}</td>
+                            <td>$${item.median.toFixed(2)}</td>
+                            <td>$${item.percentile_90.toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody></table>';
+            }
+
+            content.innerHTML = html;
+        }
+
+        document.getElementById('transactionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const transaction = {
+                amount: parseFloat(document.getElementById('amount').value),
+                description: document.getElementById('description').value,
+                category: document.getElementById('category').value,
+                type: document.getElementById('type').value,
+                date: document.getElementById('date').value
+            };
+
+            try {
+                const response = await fetch('/api/transactions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(transaction)
+                });
+
+                if (response.ok) {
+                    document.getElementById('transactionForm').reset();
+                    document.getElementById('date').value = new Date().toISOString().split('T')[0];
+                    showMessage('Transaction added successfully!', 'success');
+                    loadCategories();
+                } else {
+                    const error = await response.json();
+                    showMessage('Error: ' + error.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        });
+
+        async function exportCSV() {
+            const params = new URLSearchParams();
+            
+            const category = document.getElementById('filterCategory').value;
+            const type = document.getElementById('filterType').value;
+            const fromDate = document.getElementById('filterFromDate').value;
+            const toDate = document.getElementById('filterToDate').value;
+
+            if (category) params.append('category', category);
+            if (type) params.append('type', type);
+            if (fromDate) params.append('from_date', fromDate);
+            if (toDate) params.append('to_date', toDate);
+
+            try {
+                const response = await fetch(`/api/export/csv?${params}`);
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'transactions.csv';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            } catch (error) {
+                showMessage('Error exporting CSV: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteTransaction(id) {
+            if (!confirm('Are you sure you want to delete this transaction?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/transactions/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showMessage('Transaction deleted successfully!', 'success');
+                    loadTransactions(currentPage);
+                } else {
+                    const error = await response.json();
+                    showMessage('Error: ' + error.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        function editTransaction(id) {
+            alert('Edit functionality not implemented in this demo');
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = type;
+            messageDiv.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(messageDiv, container.firstChild);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

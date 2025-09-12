@@ -1,0 +1,58 @@
+# Test Dockerfile
+FROM golang:1.24-alpine AS builder
+
+# Install dependencies
+RUN apk update && apk upgrade && apk add --no-cache \
+    git \
+    ca-certificates \
+    tzdata
+
+# Set working directory
+WORKDIR /app
+
+# Copy go mod files
+COPY go.mod go.sum ./
+
+# Download dependencies
+RUN go mod download
+
+# Copy source code
+COPY . .
+
+# Build the application
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o /app/go-binary .
+
+# Final stage
+FROM alpine:3.21
+
+# Install ca-certificates for HTTPS requests
+RUN apk update && apk upgrade && apk add --no-cache \
+    ca-certificates \
+    tzdata
+
+# Create app directory
+WORKDIR /app
+
+# Copy binary from builder stage
+COPY --from=builder /app/go-binary /app/go-binary
+
+# Copy test files
+COPY --from=builder /app/testutils ./testutils
+COPY --from=builder /app/models ./models
+COPY --from=builder /app/repositories ./repositories
+COPY --from=builder /app/services ./services
+COPY --from=builder /app/handlers ./handlers
+COPY --from=builder /app/integration ./integration
+COPY --from=builder /app/modules ./modules
+COPY --from=builder /app/database ./database
+COPY --from=builder /app/configs ./configs
+COPY --from=builder /app/scripts ./scripts
+
+# Create test data directory
+RUN mkdir -p ./data/exports
+
+# Set executable permissions
+RUN chmod +x /app/go-binary
+
+# Default command
+CMD ["/app/go-binary"]
